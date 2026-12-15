@@ -2,29 +2,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MIRALE KIDS"><meta name="theme-color" content="#f3e9dc">
-<style>
-:root{--bg:#faf6f0;--c:#fffdf9;--b:#f3e9dc;--p:#e8b4b8;--m:#8b6b4f;--t:#4a3a2c;--r:#c0504d}
+<style>:root{--bg:#f7f1ea;--c:#fff;--b:#efe4d6;--p:#e9b8bb;--ps:#f9e6e6;--m:#7a5c44;--t:#3d2f24;--r:#c0504d;--sh:0 2px 12px #5a3d2a14}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:16px -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--t);padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
-header{background:var(--b);padding:14px 16px;font-weight:700;letter-spacing:3px;color:var(--m);position:sticky;top:0;z-index:5}
-main{padding:12px;max-width:640px;margin:auto}
-.card{background:var(--c);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px #0001}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
-.kpi b{display:block;font-size:19px;color:var(--m)}.kpi span{font-size:12px;opacity:.75}
-button{background:var(--m);color:#fff;border:0;border-radius:12px;padding:14px 16px;font-size:16px;width:100%;margin:4px 0}
-button.s{background:var(--p);color:var(--t)}button.d{background:var(--r)}button.sm{width:auto;padding:8px 12px;font-size:14px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #d9cbb8;border-radius:10px;font-size:16px;margin:4px 0;background:#fff;color:var(--t)}
-label{font-size:13px;opacity:.8}h3,h4{margin:8px 0}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--c);display:flex;border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom)}
-nav a{flex:1;text-align:center;padding:8px 0;font-size:11px;color:var(--m)}nav a.on{background:var(--b);font-weight:700}nav i{display:block;font-style:normal;font-size:22px}
-.row{display:flex;gap:10px;align-items:center}.f{flex:1}
-img.th{width:52px;height:52px;object-fit:cover;border-radius:10px;background:var(--b)}
-.tag{font-size:12px;padding:3px 9px;border-radius:9px;background:var(--b)}.low{background:#fde3c8}.out{background:#f8c9c7}
-#modal{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;z-index:10}
-#modal>div{background:var(--bg);width:100%;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:14px;max-width:640px;margin:auto}
-.warn{background:#fde3c8;border-radius:10px;padding:10px;font-size:14px}
-</style></head><body>
-<header>MIRALE KIDS</header><main id="app"></main><nav id="nav"></nav><div id="modal"></div>
+body{margin:0;font:16px -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{padding:calc(env(safe-area-inset-top) + 14px) 20px 8px;background:linear-gradient(180deg,#f1dfcd,var(--bg))}
+header .br{letter-spacing:3px;font-size:11px;font-weight:700;color:#b98a8d}
+header h1{margin:2px 0 0;font-size:30px;letter-spacing:-.5px;color:var(--m)}header .dt{display:block;opacity:.6;text-transform:capitalize;font-size:14px}
+main{padding:6px 16px;max-width:640px;margin:auto}
+.card{background:var(--c);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.grid .card{margin:0}
+.hero{background:linear-gradient(135deg,#7a5c44,#b58a78);color:#fff;border-radius:24px;padding:20px;margin-bottom:12px;box-shadow:var(--sh)}.hero span{opacity:.85;font-size:13px}.hero b{display:block;font-size:34px;margin:4px 0;letter-spacing:-1px}.hero small{opacity:.9}
+.kpi b{display:block;font-size:20px;color:var(--m)}.kpi span{font-size:12px;opacity:.7}
+button{background:var(--m);color:#fff;border:0;border-radius:16px;padding:15px 16px;font-size:16px;font-weight:600;width:100%;margin:5px 0}
+button.s{background:var(--ps);color:var(--m)}button.d{background:var(--r)}button.sm{width:auto;padding:8px 14px;font-size:14px}
+input,select,textarea{width:100%;padding:13px;border:2px solid transparent;border-radius:14px;font-size:16px;margin:4px 0;background:#f6efe7;color:var(--t)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);background:#fff}
+label{font-size:13px;opacity:.75}h3,h4{margin:8px 0}
+nav{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:612px;margin:auto;background:#fffffff0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 6px 24px #5a3d2a30;display:flex;padding:6px}
+nav a{flex:1;text-align:center;padding:7px 0;font-size:11px;color:#a08b78;border-radius:22px}nav a.on{background:var(--ps);color:var(--m);font-weight:700}nav i{display:block;font-style:normal;font-size:22px}
+#fab{position:fixed;right:22px;bottom:calc(92px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;margin:0;font-size:30px;display:none;align-items:center;justify-content:center;box-shadow:0 6px 18px #7a5c4460;z-index:4}
+.row{display:flex;gap:12px;align-items:center}.f{flex:1}
+img.th{width:56px;height:56px;object-fit:cover;border-radius:14px;background:var(--b)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}.chip{white-space:nowrap;padding:9px 15px;border-radius:20px;background:#fff;font-size:14px;box-shadow:var(--sh)}.chip.on{background:var(--m);color:#fff}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pt{background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--sh)}.pt img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--b);display:block}.pt>div{padding:10px 12px 12px}.pt b{display:block;font-size:15px}.pt small{opacity:.65}.pt .tag{float:right}
+.menu{display:flex;justify-content:space-between;font-weight:600;font-size:17px;padding:18px 16px}.menu span{opacity:.4}
+.tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--b)}.low{background:#fde3c8}.out{background:#f8c9c7}
+.st0{background:#fff1d6;color:#b36b00}.st1{background:#dbeafe;color:#1d4ed8}.st2{background:#ede9fe;color:#6d28d9}.st3{background:#ccfbf1;color:#0f766e}.st4{background:#dcfce7;color:#15803d}.st5{background:#fee2e2;color:#b91c1c}.st6{background:#e7e5e4;color:#57534e}
+.o0{--sc:#f59e0b}.o1{--sc:#2563eb}.o2{--sc:#7c3aed}.o3{--sc:#0d9488}.o4{--sc:#16a34a}.o5{--sc:#dc2626}.o6{--sc:#78716c}
+.oc{border-left:6px solid var(--sc)}.chip.cur{outline:2px solid currentColor}
+.stb{border:2px solid transparent;text-align:left}.stb.cur{border-color:currentColor}
+.ki{font-style:normal;font-size:20px;display:block;margin-bottom:4px}
+.hero b{display:block}.hr{display:flex;gap:10px;margin-top:12px}.hr>div{flex:1;background:#ffffff24;border-radius:14px;padding:10px}.hr small{display:block;font-size:12px;opacity:.85}.hr b{font-size:17px;margin:2px 0 0;letter-spacing:0}
+#modal{position:fixed;inset:0;background:#2a1c1266;backdrop-filter:blur(3px);display:none;align-items:flex-end;z-index:10}
+#modal>div{background:var(--bg);width:100%;max-height:92%;overflow:auto;border-radius:26px 26px 0 0;padding:12px 16px 20px;max-width:640px;margin:auto;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{display:block;width:40px;height:5px;border-radius:3px;background:#d9cbb8;margin:0 auto 12px}
+.warn{background:#fde3c8;border-radius:14px;padding:12px;font-size:14px}</style></head><body>
+<header id="hd"></header><main id="app"></main><button id="fab" onclick="fabgo()">＋</button><nav id="nav"></nav><div id="modal"></div>
 <script>
 const CATS=['Vêtements bébé','Hygiène et soins','Biberons et tétines','Alimentation bébé','Accessoires','Jouets','Autres'];
 const PAY=['Paiement à la livraison','Virement bancaire','Paiement en magasin'];
@@ -50,14 +64,17 @@ async function tx(fn,extra=()=>[]){if(busy)return false;busy=1;const sp={},ml=D.
 try{fn();await save(['products',[...touched].map(P).filter(Boolean)],['movements',D.movements.slice(ml)],...extra());return true}
 catch(e){D.products.forEach(p=>{if(sp[p.id])p.variants=JSON.parse(sp[p.id])});D.movements.length=ml;toast(e.message);return false}finally{busy=0}}
 /* ---------- Outils UI ---------- */
-const modal=h=>{$('#modal').innerHTML='<div>'+h+'<button class="s" onclick="closeM()">Fermer</button></div>';$('#modal').style.display='flex'};
+const modal=h=>{$('#modal').innerHTML='<div><i class="grab"></i>'+h+'<button class="s" onclick="closeM()">Fermer</button></div>';$('#modal').style.display='flex'};
 const closeM=()=>$('#modal').style.display='none';
 const photo=f=>new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.src=URL.createObjectURL(f)});
 const pick=inp=>inp.files[0]&&photo(inp.files[0]).then(d=>{_ph=d;$('#pv').src=d});
 const opts=only=>D.products.flatMap(p=>p.variants.map((v,i)=>[p,i,v])).filter(x=>!only||x[2].qty>0).map(([p,i,v])=>`<option value="${p.id}|${i}">${esc(vn(p,i))} — stock ${v.qty}</option>`).join('');
 const TABS=[['home','🏠','Accueil'],['prod','👶','Produits'],['sale','🛒','Ventes'],['ord','📦','Commandes'],['more','⚙️','Plus']];
 const go=t=>{tab=t;render()};
-function render(){$('#nav').innerHTML=TABS.map(t=>`<a class="${tab==t[0]||(t[0]=='more'&&!TABS.some(x=>x[0]==tab))?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</a>`).join('');$('#app').innerHTML=V[tab]();scrollTo(0,0);if(window['after_'+tab])window['after_'+tab]()}
+const TT={home:'Bonjour 👋',prod:'Produits',sale:'Nouvelle vente',ord:'Commandes',more:'Réglages',sup:'Approvisionnement',hist:'Historique',bak:'Sauvegarde'};
+const hdr=()=>{$('#hd').innerHTML='<small class="br">MIRALE KIDS</small><h1>'+TT[tab]+'</h1>'+(tab=='home'?'<small class="dt">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</small>':'');$('#fab').style.display=tab=='prod'||tab=='ord'?'flex':'none'};
+const fabgo=()=>tab=='prod'?pform():oform();
+function render(){$('#nav').innerHTML=TABS.map(t=>`<a class="${tab==t[0]||(t[0]=='more'&&!TABS.some(x=>x[0]==tab))?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</a>`).join('');hdr();$('#app').innerHTML=V[tab]();scrollTo(0,0);if(window['after_'+tab])window['after_'+tab]()}
 /* ---------- Accueil ---------- */
 const otot=o=>o.lines.reduce((a,l)=>a+l.qty*l.price,0)+(+o.fee||0);
 const V={};
@@ -66,16 +83,16 @@ D.orders.filter(o=>o.status==4).forEach(o=>o.lines.forEach(l=>L.push({t:o.delive
 const d0=new Date().setHours(0,0,0,0),n=new Date(),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),sum=(f,k)=>L.filter(x=>x.t>=f).reduce((a,x)=>a+x[k],0);
 const val=D.products.reduce((a,p)=>a+tot(p)*p.buy,0),out=D.products.filter(p=>tot(p)==0),low=D.products.filter(p=>tot(p)>0&&tot(p)<=p.min);
 const days=[...Array(7)].map((_,i)=>{const s=d0-(6-i)*864e5;return{l:new Date(s).getDate(),v:L.filter(x=>x.t>=s&&x.t<s+864e5).reduce((a,x)=>a+x.a,0)}}),mx=Math.max(1,...days.map(d=>d.v));
-const k=(b,s)=>`<div class="card kpi"><b>${b}</b><span>${s}</span></div>`,cnt=f=>D.orders.filter(o=>f.includes(o.status)).length;
-return `<div class="grid">${k(D.products.length,'Références')}${k(D.products.reduce((a,p)=>a+tot(p),0),'Articles en stock')}${k(eur(val),'Valeur du stock (achat)')}${k(cnt([0,1,2,3,5]),'Commandes en cours')}${k(cnt([4]),'Commandes livrées')}${k(eur(sum(d0,'a')),'CA du jour')}${k(eur(sum(m0,'a')),'CA du mois')}${k(eur(sum(m0,'p')),'Bénéfice estimé (mois)')}</div>
-<div class="card" style="margin-top:10px"><h4>Ventes des 7 derniers jours</h4><svg viewBox="0 0 280 110" width="100%">${days.map((d,i)=>{const h=d.v/mx*80;return `<rect x="${i*40+6}" y="${90-h}" width="28" height="${h}" rx="5" fill="#e8b4b8"/><text x="${i*40+20}" y="105" font-size="10" text-anchor="middle" fill="#8b6b4f">${d.l}</text>`}).join('')}</svg><small>Total 7 jours : ${eur(days.reduce((a,d)=>a+d.v,0))}</small></div>
+const KI={'Références':'🏷️','Articles en stock':'🧺','Valeur du stock (achat)':'💰','Commandes en cours':'🚚','Commandes livrées':'✅','Alertes stock':'⚠️','À traiter':'🔔','CA du mois':'📈'},k=(b,s)=>`<div class="card kpi"><i class="ki">${KI[s]||''}</i><b>${b}</b><span>${s}</span></div>`,cnt=f=>D.orders.filter(o=>f.includes(o.status)).length;
+return `<div class="hero"><span>Chiffre d'affaires du jour</span><b>${eur(sum(d0,'a'))}</b><div class="hr"><div><small>Ventes du jour</small><b>${D.sales.filter(s=>s.date>=d0).length}</b></div><div><small>Bénéfice du mois</small><b>${eur(sum(m0,'p'))}</b></div></div></div><div class="grid">${k(D.products.length,'Références')}${k(D.products.reduce((a,p)=>a+tot(p),0),'Articles en stock')}${k(eur(val),'Valeur du stock (achat)')}${k(cnt([0,1,2,3,5]),'Commandes en cours')}${k(cnt([4]),'Commandes livrées')}${k(out.length+low.length,'Alertes stock')}${k(cnt([0,1]),'À traiter')}${k(eur(sum(m0,'a')),'CA du mois')}</div>
+<div class="card"><h4>Commandes par statut</h4><div class="chips" style="flex-wrap:wrap">${ST.map((s,i)=>`<span class="chip st${i}" onclick="ofl=${i};go('ord')">${s} <b>${D.orders.filter(o=>o.status==i).length}</b></span>`).join('')}</div></div><div class="card"><h4>Ventes des 7 derniers jours</h4><svg viewBox="0 0 280 110" width="100%">${days.map((d,i)=>{const h=d.v/mx*80;return `<rect x="${i*40+6}" y="${90-h}" width="28" height="${h}" rx="5" fill="${i==6?'#7a5c44':'#e9b8bb'}"/><text x="${i*40+20}" y="105" font-size="10" text-anchor="middle" fill="#8b6b4f">${d.l}</text>`}).join('')}</svg><small>Total 7 jours : ${eur(days.reduce((a,d)=>a+d.v,0))}</small></div>
 <div class="card"><h4>⛔ Ruptures (${out.length})</h4>${out.map(p=>`<div>${esc(p.name)}</div>`).join('')||'<small>Aucune</small>'}</div>
 <div class="card"><h4>⚠️ Stock faible (${low.length})</h4>${low.map(p=>`<div>${esc(p.name)} — ${tot(p)} (seuil ${p.min})</div>`).join('')||'<small>Aucun</small>'}</div>
 <small>CA = ventes + commandes livrées (hors frais de livraison).</small>`};
 /* ---------- Produits ---------- */
 const plist=()=>{const r=D.products.filter(p=>(!cat||p.cat==cat)&&(!q||[p.name,p.brand,p.ref,p.bar].join(' ').toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>a.name.localeCompare(b.name));
-return r.map(p=>{const t=tot(p);return `<div class="card row" onclick="pdet('${p.id}')"><img class="th" src="${p.photo||BLANK}"><div class="f"><b>${esc(p.name)}</b><br><small>${esc(p.brand)} · ${eur(p.sell)}</small></div><span class="tag ${t==0?'out':t<=p.min?'low':''}">${t}</span></div>`}).join('')||'<p>Aucun produit.</p>'};
-V.prod=()=>`<button onclick="pform()">+ Ajouter un produit</button><input placeholder="🔍 Rechercher (nom, marque, réf., code-barres)" value="${esc(q)}" oninput="q=this.value;$('#list').innerHTML=plist()"><select onchange="cat=this.value;$('#list').innerHTML=plist()"><option value="">Toutes les catégories</option>${CATS.map(c=>`<option ${c==cat?'selected':''}>${c}</option>`).join('')}</select><div id="list">${plist()}</div>`;
+return r.length?'<div class="pgrid">'+r.map(p=>{const t=tot(p);return `<div class="pt" onclick="pdet('${p.id}')"><img src="${p.photo||BLANK}"><div><span class="tag ${t==0?'out':t<=p.min?'low':''}">${t}</span><b>${esc(p.name)}</b><small>${esc(p.brand)}</small><br><b style="color:var(--m)">${eur(p.sell)}</b></div></div>`}).join('')+'</div>':'<p>Aucun produit. Touchez ＋ pour en ajouter.</p>'};
+V.prod=()=>`<input placeholder="🔍 Rechercher un produit" value="${esc(q)}" oninput="q=this.value;$('#list').innerHTML=plist()"><div class="chips">${['',...CATS].map(c=>`<span class="chip ${c==cat?'on':''}" onclick="cat='${c}';render()">${c||'Tout'}</span>`).join('')}</div><div id="list">${plist()}</div>`;
 function pdet(id){const p=P(id),ms=D.movements.filter(m=>m.pid==id).sort((a,b)=>b.date-a.date).slice(0,40);
 modal(`<div class="row"><img class="th" style="width:80px;height:80px" src="${p.photo||BLANK}"><div class="f"><h3>${esc(p.name)}</h3>${esc(p.brand)} · ${esc(p.cat)}<br><small>Réf. ${esc(p.ref)||'—'} · Code-barres ${esc(p.bar)||'—'}</small></div></div>
 <p>Achat ${eur(p.buy)} · Vente ${eur(p.sell)} · Seuil ${p.min}<br>${esc(p.desc)}</p>${p.variants.map(v=>`<div class="card row"><div class="f">${esc([v.size,v.color].filter(Boolean).join(' / ')||'Stock')}</div><span class="tag ${v.qty==0?'out':''}">${v.qty}</span></div>`).join('')}
@@ -112,7 +129,8 @@ async function sdo(){const[i,j]=$('#s_p').value.split('|'),p=P(i),qty=+$('#s_q')
 const s={id:uid(),date:Date.now(),pid:p.id,label:vn(p,+j),qty,price:pr,cost:p.buy};
 if(await tx(()=>{mv(p,+j,-qty,'Vente','Vente comptoir');D.sales.push(s)},()=>[['sales',[s]]])){toast('Vente enregistrée : '+eur(qty*pr));render()}}
 /* ---------- Commandes ---------- */
-V.ord=()=>`<button onclick="oform()">+ Nouvelle commande</button>${D.orders.slice().sort((a,b)=>b.date-a.date).map(o=>`<div class="card row" onclick="odet('${o.id}')"><div class="f"><b>#${o.num} ${esc(o.client)}</b><br><small>${esc(o.city)} · ${fd(o.date)}</small></div><div style="text-align:right">${eur(otot(o))}<br><span class="tag">${ST[o.status]}</span></div></div>`).join('')||'<p>Aucune commande.</p>'}`;
+let ofl=-1;
+V.ord=()=>{const L=D.orders.filter(o=>ofl<0||o.status==ofl).sort((a,b)=>b.date-a.date);return `<div class="chips"><span class="chip ${ofl<0?'on':''}" onclick="ofl=-1;render()">Toutes ${D.orders.length}</span>${ST.map((s,i)=>`<span class="chip st${i} ${ofl==i?'cur':''}" onclick="ofl=${i};render()">${s} ${D.orders.filter(o=>o.status==i).length}</span>`).join('')}</div>`+(L.map(o=>`<div class="card row oc o${o.status}" onclick="odet('${o.id}')"><div class="f"><b>#${o.num} ${esc(o.client)}</b><br><small>${esc(o.city)} · ${fd(o.date)}</small></div><div style="text-align:right"><b>${eur(otot(o))}</b><br><span class="tag st${o.status}">${ST[o.status]}</span></div></div>`).join('')||'<p>Aucune commande.</p>')};
 function oform(){modal(`<h3>Nouvelle commande</h3><input id="c_n" placeholder="Nom du client *"><input id="c_t" type="tel" placeholder="Téléphone *"><input id="c_v" placeholder="Ville *"><input id="c_a" placeholder="Adresse de livraison *"><div id="ol"></div><button class="s" onclick="oadd()">+ Produit</button><label>Frais de livraison</label><input id="c_f" type="number" step="0.01" value="0"><label>Paiement</label><select id="c_p">${PAY.map(x=>`<option>${x}</option>`).join('')}</select><button onclick="osave()">Créer la commande</button>`);oadd()}
 function oadd(){const d=document.createElement('div');d.className='card ol';d.innerHTML=`<select class="op" onchange="opr(this)">${opts(1)}</select><div class="row"><input class="oq" type="number" min="1" value="1"><input class="ou" type="number" step="0.01"></div><button class="d sm" onclick="this.parentNode.remove()">Retirer</button>`;$('#ol').append(d);opr(d.querySelector('.op'))}
 function opr(s){const p=P(s.value.split('|')[0]);if(p)s.parentNode.querySelector('.ou').value=p.sell}
@@ -121,14 +139,14 @@ for(const r of document.querySelectorAll('.ol')){const[i,j]=r.querySelector('.op
 if(!g('n')||!g('t')||!g('v')||!g('a'))return toast('Renseignez client, téléphone, ville et adresse');if(!L.length)return toast('Ajoutez au moins un produit');
 const o={id:uid(),num:Math.max(0,...D.orders.map(x=>x.num))+1,client:g('n'),phone:g('t'),city:g('v'),addr:g('a'),lines:L,fee:+g('f')||0,pay:$('#c_p').value,date:Date.now(),status:0,deducted:false};
 if(await tx(()=>{D.orders.push(o)},()=>[['orders',[o]]])){closeM();toast('Commande créée (stock non modifié)');render()}}
-function odet(id){const o=D.orders.find(x=>x.id==id);modal(`<h3>Commande n°${o.num}</h3><p>${esc(o.client)} · ${esc(o.phone)}<br>${esc(o.city)}, ${esc(o.addr)}<br>${esc(o.pay)} · ${fd(o.date)}</p>${o.lines.map(l=>`<div>${l.qty} × ${esc(l.label)} — ${eur(l.price)}</div>`).join('')}<p>Livraison : ${eur(o.fee)}<br><b>Total : ${eur(otot(o))}</b></p><p><small>${o.deducted?'Stock déjà déduit.':'Stock non déduit (déduit au passage à « En préparation »).'}</small></p><select id="o_st">${ST.map((s,i)=>`<option value="${i}" ${i==o.status?'selected':''}>${s}</option>`).join('')}</select><button onclick="setSt('${o.id}',$('#o_st').value)">Mettre à jour le statut</button>`)}
+function odet(id){const o=D.orders.find(x=>x.id==id);modal(`<h3>Commande n°${o.num} <span class="tag st${o.status}">${ST[o.status]}</span></h3><p>${esc(o.client)} · ${esc(o.phone)}<br>${esc(o.city)}, ${esc(o.addr)}<br>${esc(o.pay)} · ${fd(o.date)}</p>${o.lines.map(l=>`<div>${l.qty} × ${esc(l.label)} — ${eur(l.price)}</div>`).join('')}<p>Livraison : ${eur(o.fee)}<br><b>Total : ${eur(otot(o))}</b></p><p><small>${o.deducted?'Stock déjà déduit.':'Stock non déduit (déduit au passage à « En préparation »).'}</small></p><label>Changer le statut :</label>${ST.map((s,i)=>`<button class="stb st${i} ${i==o.status?'cur':''}" onclick="setSt('${o.id}',${i})">${s}</button>`).join('')}`)}
 async function setSt(id,ns){const o=D.orders.find(x=>x.id==id);ns=+ns;if(ns==o.status)return;if(o.status==6)return toast('Commande annulée : non modifiable');if(o.deducted&&ns<2)return toast('Stock déjà déduit : choisissez un statut ultérieur ou « Annulée ».');
 if(ns==6&&!ask('Annuler la commande ?'+(o.deducted?' Le stock sera restitué.':'')))return;
 const ok=await tx(()=>{const r='Commande #'+o.num+' '+o.client;if(DED.includes(ns)&&!o.deducted){o.lines.forEach(l=>mv(P(l.pid),l.vi,-l.qty,'Commande',r));o.deducted=true}
 if(ns==6&&o.deducted){o.lines.forEach(l=>mv(P(l.pid),l.vi,l.qty,'Annulation commande',r));o.deducted=false}o.status=ns;if(ns==4)o.deliveredAt=Date.now()},()=>[['orders',[o]]]);if(ok){closeM();render()}}
 /* ---------- Historique, sauvegarde, réglages ---------- */
 V.hist=()=>`<h3>Historique des mouvements</h3>${D.movements.slice().sort((a,b)=>b.date-a.date).slice(0,150).map(mh).join('')||'<p>Aucun mouvement.</p>'}`;
-V.more=()=>`<button onclick="go('sup')">📥 Approvisionnement</button><button onclick="go('hist')">📜 Historique du stock</button><button onclick="go('bak')">💾 Sauvegarde / restauration</button><div class="card"><label>Devise affichée</label><input value="${esc(CUR)}" onchange="CUR=localStorage.cur=this.value.trim()||'DH'"></div>`;
+V.more=()=>`<div class="card menu" onclick="go('sup')">📥 Approvisionnement <span>›</span></div><div class="card menu" onclick="go('hist')">📜 Historique du stock <span>›</span></div><div class="card menu" onclick="go('bak')">💾 Sauvegarde / restauration <span>›</span></div><div class="card"><label>Devise affichée</label><input value="${esc(CUR)}" onchange="CUR=localStorage.cur=this.value.trim()||'DH'"></div>`;
 V.bak=()=>`<h3>Sauvegarde</h3><div class="warn">⚠️ Vos données sont uniquement sur cet iPhone. Elles seront perdues si les données de Safari sont effacées, si l'application est supprimée ou si l'appareil est perdu. Faites une sauvegarde régulièrement et envoyez-la sur iCloud Drive ou par e-mail.</div><p><small>Dernière sauvegarde : ${localStorage.lastBak?fd(+localStorage.lastBak):'jamais'}</small></p><button onclick="exp()">📤 Exporter une sauvegarde (JSON + photos)</button><label>Restaurer une sauvegarde</label><input type="file" accept=".json,application/json" onchange="imp(this)">`;
 async function exp(){const n='mirale-kids-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',f=new File([JSON.stringify({app:'MIRALE KIDS',v:1,date:new Date().toISOString(),data:D})],n,{type:'application/json'});
 if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:n});localStorage.lastBak=Date.now();return render()}catch(e){if(e.name=='AbortError')return}}
@@ -136,5 +154,5 @@ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a
 async function imp(inp){const f=inp.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text());if(j.app!='MIRALE KIDS'||!S.every(s=>Array.isArray(j.data[s])))throw 0}catch(e){inp.value='';return toast('Fichier de sauvegarde invalide')}
 if(!ask('Remplacer TOUTES les données actuelles par cette sauvegarde ?')){inp.value='';return}
 try{await new Promise((ok,ko)=>{const t=db.transaction(S,'readwrite');S.forEach(s=>{const o=t.objectStore(s);o.clear();j.data[s].forEach(x=>o.put(x))});t.oncomplete=ok;t.onerror=()=>ko(t.error)});D=j.data;toast('Restauration réussie');go('home')}catch(e){toast('Échec de la restauration : données actuelles conservées')}}
-(async()=>{db=await open();for(const s of S)D[s]=await all(s);navigator.storage&&navigator.storage.persist&&navigator.storage.persist();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');render()})();
+$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};(async()=>{db=await open();for(const s of S)D[s]=await all(s);navigator.storage&&navigator.storage.persist&&navigator.storage.persist();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');render()})();
 </script></body></html>
