@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>MIRALE KIDS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MIRALE KIDS"><meta name="theme-color" content="#f3e9dc">
+<style>
+:root{--bg:#faf6f0;--c:#fffdf9;--b:#f3e9dc;--p:#e8b4b8;--m:#8b6b4f;--t:#4a3a2c;--r:#c0504d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--t);padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+header{background:var(--b);padding:14px 16px;font-weight:700;letter-spacing:3px;color:var(--m);position:sticky;top:0;z-index:5}
+main{padding:12px;max-width:640px;margin:auto}
+.card{background:var(--c);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.kpi b{display:block;font-size:19px;color:var(--m)}.kpi span{font-size:12px;opacity:.75}
+button{background:var(--m);color:#fff;border:0;border-radius:12px;padding:14px 16px;font-size:16px;width:100%;margin:4px 0}
+button.s{background:var(--p);color:var(--t)}button.d{background:var(--r)}button.sm{width:auto;padding:8px 12px;font-size:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9cbb8;border-radius:10px;font-size:16px;margin:4px 0;background:#fff;color:var(--t)}
+label{font-size:13px;opacity:.8}h3,h4{margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--c);display:flex;border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 0;font-size:11px;color:var(--m)}nav a.on{background:var(--b);font-weight:700}nav i{display:block;font-style:normal;font-size:22px}
+.row{display:flex;gap:10px;align-items:center}.f{flex:1}
+img.th{width:52px;height:52px;object-fit:cover;border-radius:10px;background:var(--b)}
+.tag{font-size:12px;padding:3px 9px;border-radius:9px;background:var(--b)}.low{background:#fde3c8}.out{background:#f8c9c7}
+#modal{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;z-index:10}
+#modal>div{background:var(--bg);width:100%;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:14px;max-width:640px;margin:auto}
+.warn{background:#fde3c8;border-radius:10px;padding:10px;font-size:14px}
+</style></head><body>
+<header>MIRALE KIDS</header><main id="app"></main><nav id="nav"></nav><div id="modal"></div>
+<script>
+const CATS=['Vêtements bébé','Hygiène et soins','Biberons et tétines','Alimentation bébé','Accessoires','Jouets','Autres'];
+const PAY=['Paiement à la livraison','Virement bancaire','Paiement en magasin'];
+const ST=['Nouvelle commande','Confirmée','En préparation','Expédiée','Livrée','Pas encore livrée','Annulée'];
+const DED=[2,3,4,5],S=['products','movements','orders','sales','supplies'];
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+let D={},db,tab='home',q='',cat='',_ph='',_vs=[],_n=0,_ed=0,busy=0,touched=new Set(),CUR=localStorage.cur||'DH';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const eur=n=>(+n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+CUR;
+const fd=t=>new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+const toast=m=>alert(m),ask=m=>confirm(m);
+/* ---------- Base de données locale (IndexedDB) ---------- */
+const open=()=>new Promise((ok,ko)=>{const r=indexedDB.open('mirale',1);r.onupgradeneeded=()=>S.forEach(s=>r.result.createObjectStore(s,{keyPath:'id'}));r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const all=s=>new Promise(ok=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>ok(r.result)});
+const save=(...ch)=>new Promise((ok,ko)=>{const t=db.transaction(S,'readwrite');ch.forEach(([s,v])=>v.forEach(x=>t.objectStore(s).put(x)));t.oncomplete=ok;t.onerror=()=>ko(t.error)});
+const delP=id=>new Promise(ok=>{const t=db.transaction('products','readwrite');t.objectStore('products').delete(id);t.oncomplete=ok});
+/* ---------- Stock unique : toutes les opérations passent par mv() ---------- */
+const P=id=>D.products.find(p=>p.id==id),tot=p=>p.variants.reduce((a,v)=>a+v.qty,0);
+const vn=(p,i)=>{const v=p.variants[i],e=[v.size,v.color].filter(Boolean).join('/');return p.name+(e?' ('+e+')':'')};
+function mv(p,vi,delta,type,reason){if(!p)throw Error('Produit introuvable (supprimé ?)');const v=p.variants[vi];if(!v||!Number.isInteger(delta)||!delta)throw Error('Quantité invalide');const b=v.qty,a=b+delta;if(a<0)throw Error('Stock insuffisant pour '+vn(p,vi)+' (disponible : '+b+')');v.qty=a;touched.add(p.id);D.movements.push({id:uid(),date:Date.now(),pid:p.id,label:vn(p,vi),type,delta,before:b,after:a,reason:reason||''})}
+async function tx(fn,extra=()=>[]){if(busy)return false;busy=1;const sp={},ml=D.movements.length;D.products.forEach(p=>sp[p.id]=JSON.stringify(p.variants));touched=new Set();
+try{fn();await save(['products',[...touched].map(P).filter(Boolean)],['movements',D.movements.slice(ml)],...extra());return true}
+catch(e){D.products.forEach(p=>{if(sp[p.id])p.variants=JSON.parse(sp[p.id])});D.movements.length=ml;toast(e.message);return false}finally{busy=0}}
+/* ---------- Outils UI ---------- */
+const modal=h=>{$('#modal').innerHTML='<div>'+h+'<button class="s" onclick="closeM()">Fermer</button></div>';$('#modal').style.display='flex'};
+const closeM=()=>$('#modal').style.display='none';
+const photo=f=>new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.src=URL.createObjectURL(f)});
+const pick=inp=>inp.files[0]&&photo(inp.files[0]).then(d=>{_ph=d;$('#pv').src=d});
+const opts=only=>D.products.flatMap(p=>p.variants.map((v,i)=>[p,i,v])).filter(x=>!only||x[2].qty>0).map(([p,i,v])=>`<option value="${p.id}|${i}">${esc(vn(p,i))} — stock ${v.qty}</option>`).join('');
+const TABS=[['home','🏠','Accueil'],['prod','👶','Produits'],['sale','🛒','Ventes'],['ord','📦','Commandes'],['more','⚙️','Plus']];
+const go=t=>{tab=t;render()};
+function render(){$('#nav').innerHTML=TABS.map(t=>`<a class="${tab==t[0]||(t[0]=='more'&&!TABS.some(x=>x[0]==tab))?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</a>`).join('');$('#app').innerHTML=V[tab]();scrollTo(0,0);if(window['after_'+tab])window['after_'+tab]()}
+/* ---------- Accueil ---------- */
+const otot=o=>o.lines.reduce((a,l)=>a+l.qty*l.price,0)+(+o.fee||0);
+const V={};
+V.home=()=>{const L=[];D.sales.forEach(s=>L.push({t:s.date,a:s.qty*s.price,p:s.qty*(s.price-s.cost)}));
+D.orders.filter(o=>o.status==4).forEach(o=>o.lines.forEach(l=>L.push({t:o.deliveredAt||o.date,a:l.qty*l.price,p:l.qty*(l.price-l.cost)})));
+const d0=new Date().setHours(0,0,0,0),n=new Date(),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),sum=(f,k)=>L.filter(x=>x.t>=f).reduce((a,x)=>a+x[k],0);
+const val=D.products.reduce((a,p)=>a+tot(p)*p.buy,0),out=D.products.filter(p=>tot(p)==0),low=D.products.filter(p=>tot(p)>0&&tot(p)<=p.min);
+const days=[...Array(7)].map((_,i)=>{const s=d0-(6-i)*864e5;return{l:new Date(s).getDate(),v:L.filter(x=>x.t>=s&&x.t<s+864e5).reduce((a,x)=>a+x.a,0)}}),mx=Math.max(1,...days.map(d=>d.v));
+const k=(b,s)=>`<div class="card kpi"><b>${b}</b><span>${s}</span></div>`,cnt=f=>D.orders.filter(o=>f.includes(o.status)).length;
+return `<div class="grid">${k(D.products.length,'Références')}${k(D.products.reduce((a,p)=>a+tot(p),0),'Articles en stock')}${k(eur(val),'Valeur du stock (achat)')}${k(cnt([0,1,2,3,5]),'Commandes en cours')}${k(cnt([4]),'Commandes livrées')}${k(eur(sum(d0,'a')),'CA du jour')}${k(eur(sum(m0,'a')),'CA du mois')}${k(eur(sum(m0,'p')),'Bénéfice estimé (mois)')}</div>
+<div class="card" style="margin-top:10px"><h4>Ventes des 7 derniers jours</h4><svg viewBox="0 0 280 110" width="100%">${days.map((d,i)=>{const h=d.v/mx*80;return `<rect x="${i*40+6}" y="${90-h}" width="28" height="${h}" rx="5" fill="#e8b4b8"/><text x="${i*40+20}" y="105" font-size="10" text-anchor="middle" fill="#8b6b4f">${d.l}</text>`}).join('')}</svg><small>Total 7 jours : ${eur(days.reduce((a,d)=>a+d.v,0))}</small></div>
+<div class="card"><h4>⛔ Ruptures (${out.length})</h4>${out.map(p=>`<div>${esc(p.name)}</div>`).join('')||'<small>Aucune</small>'}</div>
+<div class="card"><h4>⚠️ Stock faible (${low.length})</h4>${low.map(p=>`<div>${esc(p.name)} — ${tot(p)} (seuil ${p.min})</div>`).join('')||'<small>Aucun</small>'}</div>
+<small>CA = ventes + commandes livrées (hors frais de livraison).</small>`};
+/* ---------- Produits ---------- */
+const plist=()=>{const r=D.products.filter(p=>(!cat||p.cat==cat)&&(!q||[p.name,p.brand,p.ref,p.bar].join(' ').toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>a.name.localeCompare(b.name));
+return r.map(p=>{const t=tot(p);return `<div class="card row" onclick="pdet('${p.id}')"><img class="th" src="${p.photo||BLANK}"><div class="f"><b>${esc(p.name)}</b><br><small>${esc(p.brand)} · ${eur(p.sell)}</small></div><span class="tag ${t==0?'out':t<=p.min?'low':''}">${t}</span></div>`}).join('')||'<p>Aucun produit.</p>'};
+V.prod=()=>`<button onclick="pform()">+ Ajouter un produit</button><input placeholder="🔍 Rechercher (nom, marque, réf., code-barres)" value="${esc(q)}" oninput="q=this.value;$('#list').innerHTML=plist()"><select onchange="cat=this.value;$('#list').innerHTML=plist()"><option value="">Toutes les catégories</option>${CATS.map(c=>`<option ${c==cat?'selected':''}>${c}</option>`).join('')}</select><div id="list">${plist()}</div>`;
+function pdet(id){const p=P(id),ms=D.movements.filter(m=>m.pid==id).sort((a,b)=>b.date-a.date).slice(0,40);
+modal(`<div class="row"><img class="th" style="width:80px;height:80px" src="${p.photo||BLANK}"><div class="f"><h3>${esc(p.name)}</h3>${esc(p.brand)} · ${esc(p.cat)}<br><small>Réf. ${esc(p.ref)||'—'} · Code-barres ${esc(p.bar)||'—'}</small></div></div>
+<p>Achat ${eur(p.buy)} · Vente ${eur(p.sell)} · Seuil ${p.min}<br>${esc(p.desc)}</p>${p.variants.map(v=>`<div class="card row"><div class="f">${esc([v.size,v.color].filter(Boolean).join(' / ')||'Stock')}</div><span class="tag ${v.qty==0?'out':''}">${v.qty}</span></div>`).join('')}
+<button onclick="pform('${id}')">Modifier</button><button class="s" onclick="aform('${id}')">Ajuster le stock (retour / correction)</button><button class="d" onclick="pdel('${id}')">Supprimer</button>
+<h4>Historique</h4>${ms.map(mh).join('')||'<small>Aucun mouvement</small>'}`)}
+const mh=m=>`<div class="card"><small>${fd(m.date)}</small><br><b>${esc(m.label)}</b> — ${esc(m.type)} <b>${m.delta>0?'+':''}${m.delta}</b> (${m.before} → ${m.after})<br><small>${esc(m.reason)}</small></div>`;
+function pform(id){const p=id?P(id):{name:'',brand:'',cat:CATS[0],ref:'',bar:'',min:2,buy:'',sell:'',desc:'',photo:'',variants:[{size:'',color:'',qty:0}]};_ph=p.photo;_n=id?p.variants.length:0;
+const i=(k,l,t='')=>`<label>${l}</label><input id="f_${k}" ${t} value="${esc(p[k])}">`;
+modal(`<h3>${id?'Modifier':'Nouveau'} produit</h3><div class="row"><img class="th" id="pv" src="${p.photo||BLANK}"><input class="f" type="file" accept="image/*" onchange="pick(this)"></div>${i('name','Nom *')}${i('brand','Marque')}<label>Catégorie</label><select id="f_cat" ${id&&p.variants.length>1?'disabled':''} onchange="vrender(vread(),_ed)">${CATS.map(c=>`<option ${c==p.cat?'selected':''}>${c}</option>`).join('')}</select>${i('ref','Référence')}${i('bar','Code-barres','inputmode="numeric"')}${i('buy',"Prix d'achat *",'type="number" step="0.01" inputmode="decimal"')}${i('sell','Prix de vente *','type="number" step="0.01" inputmode="decimal"')}${i('min','Seuil minimum de stock','type="number" inputmode="numeric"')}<label>Description</label><textarea id="f_desc">${esc(p.desc)}</textarea><div id="vars"></div><button onclick="psave('${id||''}')">Enregistrer</button>`);vrender(p.variants.map(v=>({...v})),!!id)}
+function vrender(vs,ed){_vs=vs;_ed=ed;const c=$('#f_cat').value==CATS[0];$('#vars').innerHTML=c?'<h4>Tailles / couleurs (stock par variante)</h4>'+vs.map((v,i)=>`<div class="row"><input class="vs" placeholder="Taille" value="${esc(v.size)}"><input class="vc" placeholder="Couleur" value="${esc(v.color)}"><input class="vq" type="number" min="0" inputmode="numeric" value="${v.qty}" ${ed&&i<_n?'disabled':''}></div>`).join('')+'<button class="s" onclick="vrender(vread().concat({size:\'\',color:\'\',qty:0}),_ed)">+ Variante</button>':`<label>${ed?'Stock actuel (à modifier via « Ajuster »)':'Quantité initiale'}</label><input class="vq" type="number" min="0" inputmode="numeric" value="${vs[0].qty}" ${ed?'disabled':''}>`}
+function vread(){const q=[...document.querySelectorAll('.vq')],s=[...document.querySelectorAll('.vs')],c=[...document.querySelectorAll('.vc')];return q.map((e,i)=>({size:s[i]?s[i].value.trim():(_vs[i]||{}).size||'',color:c[i]?c[i].value.trim():(_vs[i]||{}).color||'',qty:+e.value||0}))}
+async function psave(id){const g=k=>$('#f_'+k).value.trim(),buy=+g('buy'),sell=+g('sell'),vs=vread();
+if(!g('name'))return toast('Le nom est obligatoire');if(g('buy')===''||g('sell')===''||buy<0||sell<0)return toast('Prix invalides');
+if(vs.some(v=>v.qty<0||!Number.isInteger(v.qty)))return toast('Quantités invalides');if(new Set(vs.map(v=>v.size.toLowerCase()+'|'+v.color.toLowerCase())).size<vs.length)return toast('Deux variantes identiques');
+const p=id?P(id):{id:uid(),variants:[]};
+const ok=await tx(()=>{Object.assign(p,{name:g('name'),brand:g('brand'),cat:g('cat'),ref:g('ref'),bar:g('bar'),buy,sell,min:+g('min')||0,desc:g('desc'),photo:_ph});const n=p.variants.length;
+vs.forEach((v,i)=>{if(i<n){p.variants[i].size=v.size;p.variants[i].color=v.color}else{p.variants.push({size:v.size,color:v.color,qty:0});if(v.qty>0)mv(p,i,v.qty,'Stock initial','Création du produit')}});
+if(!id)D.products.push(p);touched.add(p.id)});if(ok){closeM();render()}}
+async function pdel(id){const p=P(id);if(D.orders.some(o=>![4,6].includes(o.status)&&o.lines.some(l=>l.pid==id)))return toast('Ce produit est dans une commande en cours.');
+if(!ask('Supprimer « '+p.name+' » ? (l\'historique des mouvements est conservé)'))return;await delP(id);D.products=D.products.filter(x=>x.id!=id);closeM();render()}
+function aform(id){const p=P(id);modal(`<h3>Ajuster : ${esc(p.name)}</h3><select id="a_v">${p.variants.map((v,i)=>`<option value="${i}">${esc(vn(p,i))} — stock ${v.qty}</option>`).join('')}</select><select id="a_t"><option>Retour client</option><option>Correction manuelle</option></select><label>Quantité (+ ajoute, − retire ; le retour client est toujours +)</label><input id="a_q" type="number" inputmode="numeric" value="1"><label>Motif *</label><input id="a_r"><button onclick="ado('${id}')">Valider</button>`)}
+async function ado(id){const p=P(id),t=$('#a_t').value,r=$('#a_r').value.trim();let d=+$('#a_q').value;if(!Number.isInteger(d)||!d)return toast('Quantité invalide');if(!r)return toast('Le motif est obligatoire');if(t=='Retour client'&&d<0)return toast('Un retour client doit être positif');
+if(await tx(()=>mv(p,+$('#a_v').value,d,t,r))){closeM();render()}}
+/* ---------- Approvisionnement ---------- */
+V.sup=()=>`<div class="card"><h3>Approvisionnement</h3><select id="u_p">${opts(0)}</select><button class="s" onclick="pform()">+ Nouveau produit</button><label>Quantité reçue</label><input id="u_q" type="number" min="1" inputmode="numeric" value="1"><label>Prix d'achat unitaire</label><input id="u_pr" type="number" step="0.01" inputmode="decimal"><label>Fournisseur</label><input id="u_f"><label>Date</label><input id="u_d" type="date" value="${new Date().toISOString().slice(0,10)}"><label>Facture / note</label><input id="u_n"><button onclick="supdo()">Enregistrer l'entrée de stock</button></div><h4>Dernières entrées</h4>${D.supplies.slice().sort((a,b)=>b.date-a.date).slice(0,15).map(s=>`<div class="card"><small>${fd(s.date)}</small><br><b>${esc(s.label)}</b> +${s.qty} à ${eur(s.price)}<br><small>${esc(s.supplier)} ${esc(s.note)}</small></div>`).join('')}`;
+async function supdo(){const[i,j]=($('#u_p').value||'|').split('|'),p=P(i),qty=+$('#u_q').value,pr=+$('#u_pr').value;if(!p)return toast('Choisissez un produit');if(!(qty>=1)||!Number.isInteger(qty))return toast('Quantité invalide');if($('#u_pr').value===''||pr<0)return toast('Prix d\'achat invalide');
+const s={id:uid(),date:$('#u_d').value?new Date($('#u_d').value+'T12:00').getTime():Date.now(),pid:p.id,label:vn(p,+j),qty,price:pr,supplier:$('#u_f').value.trim(),note:$('#u_n').value.trim()};
+if(await tx(()=>{mv(p,+j,qty,'Approvisionnement',[s.supplier,s.note].filter(Boolean).join(' · '));p.buy=pr;D.supplies.push(s)},()=>[['supplies',[s]]])){toast('Stock mis à jour');render()}}
+/* ---------- Ventes ---------- */
+V.sale=()=>`<div class="card"><h3>Nouvelle vente</h3>${opts(1)?`<select id="s_p" onchange="sp()">${opts(1)}</select><label>Quantité</label><input id="s_q" type="number" min="1" inputmode="numeric" value="1" oninput="sp(1)"><label>Prix unitaire</label><input id="s_pr" type="number" step="0.01" inputmode="decimal" oninput="sp(1)"><h3 id="s_t"></h3><button onclick="sdo()">Valider la vente</button>`:'<p>Aucun produit en stock.</p>'}</div><h4>Dernières ventes</h4>${D.sales.slice().sort((a,b)=>b.date-a.date).slice(0,20).map(s=>`<div class="card"><small>${fd(s.date)}</small><br>${s.qty} × <b>${esc(s.label)}</b> = ${eur(s.qty*s.price)}</div>`).join('')}`;
+function sp(k){if(!$('#s_p'))return;const p=P($('#s_p').value.split('|')[0]);if(!p)return;if(!k)$('#s_pr').value=p.sell;$('#s_t').textContent='Total : '+eur($('#s_q').value*$('#s_pr').value)}
+const after_sale=()=>sp();
+async function sdo(){const[i,j]=$('#s_p').value.split('|'),p=P(i),qty=+$('#s_q').value,pr=+$('#s_pr').value;if(!p||!(qty>=1)||!Number.isInteger(qty)||$('#s_pr').value===''||pr<0)return toast('Vérifiez produit, quantité et prix');
+const s={id:uid(),date:Date.now(),pid:p.id,label:vn(p,+j),qty,price:pr,cost:p.buy};
+if(await tx(()=>{mv(p,+j,-qty,'Vente','Vente comptoir');D.sales.push(s)},()=>[['sales',[s]]])){toast('Vente enregistrée : '+eur(qty*pr));render()}}
+/* ---------- Commandes ---------- */
+V.ord=()=>`<button onclick="oform()">+ Nouvelle commande</button>${D.orders.slice().sort((a,b)=>b.date-a.date).map(o=>`<div class="card row" onclick="odet('${o.id}')"><div class="f"><b>#${o.num} ${esc(o.client)}</b><br><small>${esc(o.city)} · ${fd(o.date)}</small></div><div style="text-align:right">${eur(otot(o))}<br><span class="tag">${ST[o.status]}</span></div></div>`).join('')||'<p>Aucune commande.</p>'}`;
+function oform(){modal(`<h3>Nouvelle commande</h3><input id="c_n" placeholder="Nom du client *"><input id="c_t" type="tel" placeholder="Téléphone *"><input id="c_v" placeholder="Ville *"><input id="c_a" placeholder="Adresse de livraison *"><div id="ol"></div><button class="s" onclick="oadd()">+ Produit</button><label>Frais de livraison</label><input id="c_f" type="number" step="0.01" value="0"><label>Paiement</label><select id="c_p">${PAY.map(x=>`<option>${x}</option>`).join('')}</select><button onclick="osave()">Créer la commande</button>`);oadd()}
+function oadd(){const d=document.createElement('div');d.className='card ol';d.innerHTML=`<select class="op" onchange="opr(this)">${opts(1)}</select><div class="row"><input class="oq" type="number" min="1" value="1"><input class="ou" type="number" step="0.01"></div><button class="d sm" onclick="this.parentNode.remove()">Retirer</button>`;$('#ol').append(d);opr(d.querySelector('.op'))}
+function opr(s){const p=P(s.value.split('|')[0]);if(p)s.parentNode.querySelector('.ou').value=p.sell}
+async function osave(){const g=k=>$('#c_'+k).value.trim(),L=[],use={};
+for(const r of document.querySelectorAll('.ol')){const[i,j]=r.querySelector('.op').value.split('|'),p=P(i),qty=+r.querySelector('.oq').value,pr=+r.querySelector('.ou').value;if(!p||!(qty>=1)||!Number.isInteger(qty)||!(pr>=0))return toast('Ligne produit invalide');const k=i+'|'+j;use[k]=(use[k]||0)+qty;if(use[k]>p.variants[+j].qty)return toast('Stock insuffisant pour '+vn(p,+j));L.push({pid:p.id,vi:+j,qty,price:pr,cost:p.buy,label:vn(p,+j)})}
+if(!g('n')||!g('t')||!g('v')||!g('a'))return toast('Renseignez client, téléphone, ville et adresse');if(!L.length)return toast('Ajoutez au moins un produit');
+const o={id:uid(),num:Math.max(0,...D.orders.map(x=>x.num))+1,client:g('n'),phone:g('t'),city:g('v'),addr:g('a'),lines:L,fee:+g('f')||0,pay:$('#c_p').value,date:Date.now(),status:0,deducted:false};
+if(await tx(()=>{D.orders.push(o)},()=>[['orders',[o]]])){closeM();toast('Commande créée (stock non modifié)');render()}}
+function odet(id){const o=D.orders.find(x=>x.id==id);modal(`<h3>Commande n°${o.num}</h3><p>${esc(o.client)} · ${esc(o.phone)}<br>${esc(o.city)}, ${esc(o.addr)}<br>${esc(o.pay)} · ${fd(o.date)}</p>${o.lines.map(l=>`<div>${l.qty} × ${esc(l.label)} — ${eur(l.price)}</div>`).join('')}<p>Livraison : ${eur(o.fee)}<br><b>Total : ${eur(otot(o))}</b></p><p><small>${o.deducted?'Stock déjà déduit.':'Stock non déduit (déduit au passage à « En préparation »).'}</small></p><select id="o_st">${ST.map((s,i)=>`<option value="${i}" ${i==o.status?'selected':''}>${s}</option>`).join('')}</select><button onclick="setSt('${o.id}',$('#o_st').value)">Mettre à jour le statut</button>`)}
+async function setSt(id,ns){const o=D.orders.find(x=>x.id==id);ns=+ns;if(ns==o.status)return;if(o.status==6)return toast('Commande annulée : non modifiable');if(o.deducted&&ns<2)return toast('Stock déjà déduit : choisissez un statut ultérieur ou « Annulée ».');
+if(ns==6&&!ask('Annuler la commande ?'+(o.deducted?' Le stock sera restitué.':'')))return;
+const ok=await tx(()=>{const r='Commande #'+o.num+' '+o.client;if(DED.includes(ns)&&!o.deducted){o.lines.forEach(l=>mv(P(l.pid),l.vi,-l.qty,'Commande',r));o.deducted=true}
+if(ns==6&&o.deducted){o.lines.forEach(l=>mv(P(l.pid),l.vi,l.qty,'Annulation commande',r));o.deducted=false}o.status=ns;if(ns==4)o.deliveredAt=Date.now()},()=>[['orders',[o]]]);if(ok){closeM();render()}}
+/* ---------- Historique, sauvegarde, réglages ---------- */
+V.hist=()=>`<h3>Historique des mouvements</h3>${D.movements.slice().sort((a,b)=>b.date-a.date).slice(0,150).map(mh).join('')||'<p>Aucun mouvement.</p>'}`;
+V.more=()=>`<button onclick="go('sup')">📥 Approvisionnement</button><button onclick="go('hist')">📜 Historique du stock</button><button onclick="go('bak')">💾 Sauvegarde / restauration</button><div class="card"><label>Devise affichée</label><input value="${esc(CUR)}" onchange="CUR=localStorage.cur=this.value.trim()||'DH'"></div>`;
+V.bak=()=>`<h3>Sauvegarde</h3><div class="warn">⚠️ Vos données sont uniquement sur cet iPhone. Elles seront perdues si les données de Safari sont effacées, si l'application est supprimée ou si l'appareil est perdu. Faites une sauvegarde régulièrement et envoyez-la sur iCloud Drive ou par e-mail.</div><p><small>Dernière sauvegarde : ${localStorage.lastBak?fd(+localStorage.lastBak):'jamais'}</small></p><button onclick="exp()">📤 Exporter une sauvegarde (JSON + photos)</button><label>Restaurer une sauvegarde</label><input type="file" accept=".json,application/json" onchange="imp(this)">`;
+async function exp(){const n='mirale-kids-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',f=new File([JSON.stringify({app:'MIRALE KIDS',v:1,date:new Date().toISOString(),data:D})],n,{type:'application/json'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:n});localStorage.lastBak=Date.now();return render()}catch(e){if(e.name=='AbortError')return}}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();localStorage.lastBak=Date.now();render()}
+async function imp(inp){const f=inp.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text());if(j.app!='MIRALE KIDS'||!S.every(s=>Array.isArray(j.data[s])))throw 0}catch(e){inp.value='';return toast('Fichier de sauvegarde invalide')}
+if(!ask('Remplacer TOUTES les données actuelles par cette sauvegarde ?')){inp.value='';return}
+try{await new Promise((ok,ko)=>{const t=db.transaction(S,'readwrite');S.forEach(s=>{const o=t.objectStore(s);o.clear();j.data[s].forEach(x=>o.put(x))});t.oncomplete=ok;t.onerror=()=>ko(t.error)});D=j.data;toast('Restauration réussie');go('home')}catch(e){toast('Échec de la restauration : données actuelles conservées')}}
+(async()=>{db=await open();for(const s of S)D[s]=await all(s);navigator.storage&&navigator.storage.persist&&navigator.storage.persist();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');render()})();
+</script></body></html>
