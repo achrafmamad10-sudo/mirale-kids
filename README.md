@@ -24,3 +24,6 @@ Ensuite, sur l'iPhone :
 
 ## Sauvegarde
 Plus → Sauvegarde : exporte un fichier JSON (photos incluses). Enregistrez-le dans Fichiers/iCloud ou envoyez-le par e-mail. La restauration remplace toutes les données après confirmation. Sauvegardez au moins chaque semaine.
+
+## Connexion (verrouillage local)
+Au premier lancement, créez votre identifiant et votre mot de passe (stockés uniquement sur l'iPhone, mot de passe haché PBKDF2 + sel). Réglages : changer le mot de passe, verrouiller, verrouillage automatique. Il s'agit d'un verrou local, pas d'une authentification serveur. Si vous oubliez le mot de passe : « Mot de passe oublié ? » efface les données, puis restaurez votre sauvegarde.
